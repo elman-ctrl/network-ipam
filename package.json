@@ -1,0 +1,17 @@
+{
+  "name": "network-ipam",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit --jsx react-jsx --target ES2022 --module ESNext --moduleResolution bundler --strict --skipLibCheck main.tsx && vite build"
+  },
+  "dependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "lucide-react": "^1.91.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}
