@@ -1,0 +1,7 @@
+services:
+  atlas:
+    build: .
+    ports: ["127.0.0.1:8173:8000"]
+    volumes: ["inventory:/data"]
+volumes:
+  inventory:

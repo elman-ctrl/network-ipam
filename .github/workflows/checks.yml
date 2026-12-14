@@ -1,0 +1,17 @@
+name: Inventory checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v
+      - run: docker compose up -d --build
+      - run: curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8173/api/inventory
+      - run: curl -fsS http://127.0.0.1:8173/ | grep Atlas

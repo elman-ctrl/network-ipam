@@ -1,0 +1,8 @@
+*
+!package*.json
+!index.html
+!main.tsx
+!style.css
+!requirements.txt
+!app.py
+!demo.py

@@ -1,0 +1,48 @@
+# Atlas · Network IPAM
+
+A local IPv4 address manager for a small network lab. Register subnets with VLAN IDs, assign specific addresses or claim the first free host, and search the inventory by IP, device, subnet name or VLAN.
+
+![Desktop inventory with four example subnets](preview-1360.png)
+
+[Mobile layout](preview-375.png) · [API implementation](app.py) · [Concurrency tests](test_app.py)
+
+## Start with Docker
+
+```sh
+docker compose up --build -d
+docker compose exec atlas python demo.py
+```
+
+Open [the dashboard](http://127.0.0.1:8173) or [interactive REST docs](http://127.0.0.1:8173/docs). The optional demo command requires an empty inventory. It inserts 72 fictional assignments across four /27 networks. Stop with `docker compose down`. The named volume persists.
+
+## Try an allocation
+
+1. Click **Subnet** and add Lab, 192.0.2.0/30, VLAN 75.
+2. Select Lab, click **Assign IP** and enter a device name. Leave the IP blank to claim 192.0.2.1.
+3. Request that same IP again. The API returns HTTP 409. A second automatic allocation gets 192.0.2.2 and fills the subnet.
+4. Release both assignments before removing Lab.
+
+## Local development
+
+Use Python 3.12 and Node 24. From the repository root on Linux or macOS run
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+npm ci
+npm run build
+python -m unittest -v
+python demo.py
+uvicorn app:app --port 8173
+```
+
+Rebuild after editing React. Set IPAM_DB to choose another SQLite file. Tests create temporary databases.
+
+## Design and limits
+
+FastAPI serves the compiled React client and JSON endpoints from one origin. SQLite serializes validation and allocation with BEGIN IMMEDIATE. A unique IP constraint prevents duplicate assignments. Foreign keys prevent deletion of occupied networks. The concurrency test races six requests against two usable addresses.
+
+One routing domain is supported. IPv4 prefixes /8 through /30 must be aligned and disjoint even on different VLANs. VLAN IDs are metadata and can repeat. Capacity excludes network and broadcast addresses. Assign gateways explicitly. Utilization reflects recorded assignments only. Atlas does not scan devices or control DHCP.
+
+This single-operator demo has no authentication or TLS. Keep it on localhost with synthetic data. The /docs UI loads Swagger assets from a CDN.
