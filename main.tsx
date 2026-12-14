@@ -72,7 +72,7 @@ function App() {
         return;
       }
       show(null);
-      pick(0);
+      pick(modal.path === "hosts" ? Number(data.net) : 0);
       search("");
       await load();
     } catch {
