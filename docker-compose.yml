@@ -1,12 +1,14 @@
 services:
   atlas:
-    build: .
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/inventory', timeout=2).close()"]
       interval: 3s
       timeout: 4s
       retries: 10
-    ports: ["127.0.0.1:8173:8000"]
+    ports: ["127.0.0.1:${PORT:-8173}:8000"]
     volumes: ["inventory:/data"]
 volumes:
   inventory:

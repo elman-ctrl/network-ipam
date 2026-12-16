@@ -2,9 +2,9 @@
 
 A local IPv4 address manager for a small network lab. Register subnets with VLAN IDs, assign specific addresses or claim the first free host, and search the inventory by IP, device, subnet name or VLAN.
 
-![Desktop inventory with four example subnets](preview-1360.png)
+![Desktop inventory with four example subnets](template/previews/preview-1360.png)
 
-[Mobile layout](preview-375.png) · [API implementation](app.py) · [Concurrency tests](test_app.py)
+[Mobile layout](template/previews/preview-375.png) · [API implementation](frontend/app.py) · [Concurrency tests](frontend/test_app.py)
 
 ## Start with Docker
 
@@ -29,12 +29,12 @@ Use Python 3.12 and Node 24. From the repository root on Linux or macOS run
 ```sh
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-npm ci
-npm run build
-python -m unittest -v
-python demo.py
-uvicorn app:app --port 8173
+pip install -r frontend/requirements.txt
+pnpm install --frozen-lockfile
+pnpm run build
+python -m unittest discover -s frontend -v
+python frontend/demo.py
+pnpm dev
 ```
 
 Rebuild after editing React. Set IPAM_DB to choose another SQLite file. Tests create temporary databases.

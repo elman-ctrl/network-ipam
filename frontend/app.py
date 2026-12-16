@@ -114,4 +114,4 @@ def drop(key: int):
     return remove("nets", key)
 
 
-app.mount("/", StaticFiles(directory="dist", html=True, check_dir=False))
+app.mount("/", StaticFiles(directory=os.path.join(os.path.dirname(__file__), "dist"), html=True, check_dir=False))

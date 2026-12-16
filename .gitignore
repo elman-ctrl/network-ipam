@@ -4,3 +4,7 @@ dist/
 __pycache__/
 .venv/
 .env
+
+.env.local
+.pnpm-store/
+!.env.example
