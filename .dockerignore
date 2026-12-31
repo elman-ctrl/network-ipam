@@ -6,6 +6,7 @@
 frontend/*
 !frontend/*.py
 !frontend/*.tsx
+!frontend/inventory-request.ts
 !frontend/*.html
 !frontend/*.css
 !frontend/package.json
