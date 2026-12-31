@@ -37,7 +37,9 @@ python frontend/demo.py
 pnpm dev
 ```
 
-Rebuild after editing React. Set IPAM_DB to choose another SQLite file. Tests create temporary databases.
+Rebuild after editing React. The local default database is `frontend/atlas.db`, regardless of the working directory, so the demo command and `pnpm dev` use the same inventory. Set `IPAM_DB` to an absolute path to choose another SQLite file (and use the same value for both commands). Tests create temporary databases.
+
+If you ran a previous version from the repository root, it may have created a separate `atlas.db` there. That file is not moved or merged automatically. Back it up first, then set `IPAM_DB` to its absolute path if you want to use that inventory.
 
 ## Design and limits
 

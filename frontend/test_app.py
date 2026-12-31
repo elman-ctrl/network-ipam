@@ -1,7 +1,12 @@
+import json
 import os
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -62,3 +67,30 @@ class InventoryTests(unittest.TestCase):
         second = self.allocate().json()
         self.assertEqual(first["ip"], second["ip"])
         self.assertNotEqual(first["id"], second["id"])
+
+
+class LocalStartupTests(unittest.TestCase):
+    def test_demo_and_api_share_default_database_across_working_directories(self):
+        # Reproduce the README workflow in an isolated copy. Never touch the user's database.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            frontend = root / "frontend"
+            frontend.mkdir()
+            source = Path(__file__).resolve().parent
+            for filename in ("app.py", "demo.py"):
+                shutil.copyfile(source / filename, frontend / filename)
+            env = dict(os.environ)
+            env.pop("IPAM_DB", None)
+            subprocess.run([sys.executable, "frontend/demo.py"], cwd=root, env=env,
+                           check=True, capture_output=True, text=True, timeout=30)
+            response = subprocess.run(
+                [sys.executable, "-c", "import json; from app import app; "
+                 "from fastapi.testclient import TestClient; "
+                 "r = TestClient(app).get('/api/inventory'); r.raise_for_status(); "
+                 "print(json.dumps(r.json()))"], cwd=frontend, env=env,
+                check=True, capture_output=True, text=True, timeout=30)
+            data = json.loads(response.stdout)
+            self.assertEqual(len(data), 4)
+            self.assertEqual(sum(len(n["hosts"]) for n in data), 72)
+            self.assertTrue((frontend / "atlas.db").is_file())
+            self.assertFalse((root / "atlas.db").exists())

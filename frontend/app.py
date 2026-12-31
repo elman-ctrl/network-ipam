@@ -2,17 +2,19 @@ import os
 import sqlite3
 from contextlib import contextmanager
 from ipaddress import IPv4Address, IPv4Network
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Atlas IPAM")
+DEFAULT_DB = str(Path(__file__).resolve().with_name("atlas.db"))
 
 
 @contextmanager
 def database():
-    db = sqlite3.connect(os.getenv("IPAM_DB", "atlas.db"))
+    db = sqlite3.connect(os.getenv("IPAM_DB", DEFAULT_DB))
     db.row_factory = sqlite3.Row
     try:
         with db:
