@@ -33,6 +33,7 @@ pip install -r frontend/requirements.txt
 pnpm install --frozen-lockfile
 pnpm run build
 python -m unittest discover -s frontend -v
+node --experimental-strip-types --test frontend/inventory-request.test.mjs
 python frontend/demo.py
 pnpm dev
 ```
@@ -40,6 +41,8 @@ pnpm dev
 Rebuild after editing React. The local default database is `frontend/atlas.db`, regardless of the working directory, so the demo command and `pnpm dev` use the same inventory. Set `IPAM_DB` to an absolute path to choose another SQLite file (and use the same value for both commands). Tests create temporary databases.
 
 If you ran a previous version from the repository root, it may have created a separate `atlas.db` there. That file is not moved or merged automatically. Back it up first, then set `IPAM_DB` to its absolute path if you want to use that inventory.
+
+If multiple inventory reads overlap, only the most recently started request can update the display or report an error. A refresh that removes the selected subnet resets the filter to All subnets. The frontend request-ordering tests run in CI; optional browser regression `python frontend/browser_refresh.py` requires Python Playwright and Chromium and intercepts only synthetic inventory responses (set `APP_URL` and `CHROMIUM_PATH`).
 
 ## Design and limits
 

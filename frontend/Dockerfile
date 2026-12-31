@@ -3,7 +3,7 @@ WORKDIR /build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY frontend/package.json frontend/
 RUN --mount=type=secret,id=ca if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; npm install -g pnpm@10.28.2 && pnpm install --frozen-lockfile
-COPY frontend/index.html frontend/main.tsx frontend/style.css frontend/
+COPY frontend/index.html frontend/main.tsx frontend/inventory-request.ts frontend/style.css frontend/
 RUN pnpm run build
 
 FROM python:3.12-slim

@@ -12,6 +12,10 @@ jobs:
           python-version: '3.12'
       - run: pip install -r frontend/requirements.txt
       - run: python -m unittest discover -s frontend -v
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node --experimental-strip-types --test frontend/inventory-request.test.mjs
       - run: docker compose up -d --build --wait --wait-timeout 60
       - run: curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8173/api/inventory
       - run: curl -fsS http://127.0.0.1:8173/ | grep Atlas

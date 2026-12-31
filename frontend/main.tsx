@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Layers,
@@ -14,6 +14,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import "./style.css";
+import { createLatestRequest, existingSelection } from "./inventory-request";
 type Host = { name: string; ip: string; id: number };
 type Net = {
   name: string;
@@ -36,11 +37,20 @@ function App() {
     [modal, open] = useState<Action | null>(null),
     [error, warn] = useState(""),
     [busy, wait] = useState(false);
+  const loadLatest = useRef(createLatestRequest<Net[]>()).current;
   async function load() {
-    const res = await fetch("/api/inventory");
-    if (!res.ok) throw Error();
-    set(await res.json());
-    go(0);
+    await loadLatest(
+      async () => {
+        const res = await fetch("/api/inventory");
+        if (!res.ok) throw Error();
+        return (await res.json()) as Net[];
+      },
+      (data) => {
+        set(data);
+        pick((id) => existingSelection(id, data));
+        go(0);
+      },
+    );
   }
   function refresh() {
     warn("");
